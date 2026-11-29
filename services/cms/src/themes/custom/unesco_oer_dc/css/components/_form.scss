@@ -147,7 +147,10 @@ $page-width: size('page-width');
     }
 }
 
-.c-form--views-exposed-form-news-news-view {
+// News / Events / Resources listings: search + always-visible primary filters.
+.c-form--views-exposed-form-news-news-view,
+.c-form--views-exposed-form-events-events-view,
+.c-form--views-exposed-form-resources-resources-view {
     .c-form__group {
         align-items: flex-start;
 
@@ -221,10 +224,10 @@ $page-width: size('page-width');
     }
 
     // Match default .c-form__field margin (Material outlined field rhythm).
-    $news-field-gap: size(3);
+    $listing-field-gap: size(3);
 
     .c-form__group {
-        margin-bottom: $news-field-gap;
+        margin-bottom: $listing-field-gap;
 
         // Spacing to actions comes from the group; avoid stacking with .c-details.
         & > .c-details {
@@ -235,7 +238,7 @@ $page-width: size('page-width');
     .c-form__group-primary {
         display: flex;
         flex-direction: column;
-        gap: $news-field-gap;
+        gap: $listing-field-gap;
         margin-right: size(1);
         margin-left: size(1);
 
@@ -247,7 +250,7 @@ $page-width: size('page-width');
     .c-form__group-primary-filters {
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: $news-field-gap;
+        gap: $listing-field-gap;
         margin-bottom: 0;
 
         & > .c-form__field {
@@ -274,7 +277,7 @@ $page-width: size('page-width');
     .c-details__body {
         display: flex;
         flex-direction: column;
-        gap: $news-field-gap;
+        gap: $listing-field-gap;
 
         & > .c-form__field {
             margin-bottom: 0;
