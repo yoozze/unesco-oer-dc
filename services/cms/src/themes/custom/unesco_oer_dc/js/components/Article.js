@@ -1,12 +1,22 @@
 /** @module components/Article */
 
 import convertToSlug from '../utils/convertToSlug';
+import getStickyHeaderOffset from '../utils/getStickyHeaderOffset';
 import Component from './Component';
 
 const HEADINGS_SELECTOR = 'h2, h3';
 
-// TODO: get header height from component
-const headerHeight = 105;
+/**
+ * Mark a heading (or an ancestor) with this class to keep it out of the
+ * "On this page" navigation.
+ */
+const NAV_EXCLUDE_SELECTOR = '.js-article-nav-exclude';
+
+/** Extra space below the sticky header when deciding the active section. */
+const ACTIVE_SECTION_GAP = 32;
+
+/** Extra space below the sticky header when scrolling to a section. */
+const SCROLL_SECTION_GAP = 24;
 
 class Article extends Component {
     /**
@@ -68,7 +78,9 @@ class Article extends Component {
         this.bodyContent = this.body?.querySelector(`.${Article.bem('content')}`) || null;
         this.main = this.bodyContent?.querySelector(`.${Article.bem('main')}`) || null;
         this.sidebar = this.body?.querySelector(`.${Article.bem('sidebar')}`) || null;
-        this.headings = this.main?.querySelectorAll('h2, h3') || [];
+        this.headings = [...(this.main?.querySelectorAll(HEADINGS_SELECTOR) || [])].filter(
+            heading => !heading.closest(NAV_EXCLUDE_SELECTOR),
+        );
 
         if (this.sidebar !== null && this.headings.length > 0 && this.options.articleNavTitle) {
             this.nav = this.createArticleNav();
@@ -133,9 +145,26 @@ class Article extends Component {
     }
 
     /**
-     * Observe content headings.
+     * Document-relative top offset for an element.
      *
-     * TODO: Improve this method.
+     * @param {HTMLElement} element
+     * @returns {number}
+     */
+    getDocumentOffsetTop(element) {
+        return element.getBoundingClientRect().top + window.pageYOffset;
+    }
+
+    /**
+     * Sticky header height used for scroll-spy and in-page scroll targets.
+     *
+     * @returns {number}
+     */
+    getHeaderOffset() {
+        return getStickyHeaderOffset();
+    }
+
+    /**
+     * Observe content headings and keep a single nav item active.
      */
     observeContentHeadings() {
         if (!window.IntersectionObserver) {
@@ -152,42 +181,43 @@ class Article extends Component {
             navItems[link.getAttribute('href').slice(1)] = link;
         });
 
-        const contentOffset = headerHeight + 32;
-        const headings = [this.title, ...this.headings];
-        const observer = new IntersectionObserver(
-            (entries, observer) => {
-                let index = 0;
-                let prevHeading = null;
-                for (let i = 0; i < headings.length; i++) {
-                    const heading = headings[i];
-                    navItems[heading.id].classList.remove('is-active');
-                    const navItem = navItems[prevHeading ? prevHeading.id : heading.id];
-                    const offsetY = contentOffset + window.pageYOffset;
-                    if (prevHeading === null) {
-                        if (offsetY < heading.offsetTop) {
-                            navItems[heading.id].classList.add('is-active');
-                        }
-                    } else {
-                        if (offsetY >= prevHeading.offsetTop && offsetY < heading.offsetTop) {
-                            navItems[prevHeading.id].classList.add('is-active');
-                        } else if (i === headings.length - 1 && offsetY > heading.offsetTop) {
-                            navItems[heading.id].classList.add('is-active');
-                        }
-                    }
+        const headings = [this.title, ...this.headings].filter(Boolean);
 
-                    prevHeading = heading;
+        const updateActiveHeading = () => {
+            const contentOffset = this.getHeaderOffset() + ACTIVE_SECTION_GAP;
+            const offsetY = contentOffset + window.pageYOffset;
+            let activeId = headings[0]?.id;
+
+            for (const heading of headings) {
+                if (this.getDocumentOffsetTop(heading) <= offsetY) {
+                    activeId = heading.id;
+                } else {
+                    break;
                 }
-            },
-            {
-                root: null,
-                rootMargin: -contentOffset + 'px 0px 0px 0px',
-                threshold: [0, 1],
-            },
-        );
+            }
+
+            Object.values(navItems).forEach(link => {
+                link.classList.remove('is-active');
+            });
+
+            if (activeId && navItems[activeId]) {
+                navItems[activeId].classList.add('is-active');
+            }
+        };
+
+        // rootMargin is approximate; the active item is resolved from the live
+        // header height inside updateActiveHeading().
+        const observer = new IntersectionObserver(updateActiveHeading, {
+            root: null,
+            rootMargin: `-${this.getHeaderOffset() + ACTIVE_SECTION_GAP}px 0px 0px 0px`,
+            threshold: [0, 1],
+        });
 
         headings.forEach(heading => {
             observer.observe(heading);
         });
+
+        updateActiveHeading();
     }
 
     /**
@@ -204,13 +234,9 @@ class Article extends Component {
         window.history.pushState({}, '', event.target.href);
         const hash = event.target.getAttribute('href');
         const linkTarget = document.getElementById(hash.slice(1));
-        // scroll({
-        //     top: linkTarget.offsetTop - headerHeight - 24,
-        //     // behavior: "smooth"
-        // });
         $('html, body').animate(
             {
-                scrollTop: $(linkTarget).offset().top - headerHeight - 24,
+                scrollTop: $(linkTarget).offset().top - this.getHeaderOffset() - SCROLL_SECTION_GAP,
             },
             500,
         );

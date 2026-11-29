@@ -22,7 +22,7 @@
 
     {% if comment_form %}
         <div class="c-comments__form">
-            <h2{{ content_attributes.addClass('c-comments__form-title') }}>{{ 'Add new comment'|t }}</h2>
+            <h2{{ content_attributes.addClass(['c-comments__form-title', 'js-article-nav-exclude']) }}>{{ 'Add new comment'|t }}</h2>
             {{ comment_form }}
         </div>
     {% endif %}

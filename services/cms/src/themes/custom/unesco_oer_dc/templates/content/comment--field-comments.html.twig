@@ -21,7 +21,7 @@
                 {{ title_prefix }}
                 {% if title %}
                     <div class="c-comment__title-row">
-                        <h3{{ title_attributes.addClass('c-comment__title') }}>{{ title|striptags }}</h3>
+                        <h3{{ title_attributes.addClass(['c-comment__title', 'js-article-nav-exclude']) }}>{{ title|striptags }}</h3>
                         {#
                             Keep the placeholder empty for render cache. History JS
                             reveals and labels it when the comment is new for the viewer.
