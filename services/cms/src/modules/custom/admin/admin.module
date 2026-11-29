@@ -15,7 +15,10 @@ use Drupal\Core\Render\Element;
 use Drupal\Core\Session\AccountInterface;
 use Drupal\Core\Url;
 use Drupal\paragraphs\ParagraphInterface;
+use Drupal\views\ResultRow;
 use Drupal\views\ViewExecutable;
+
+require_once __DIR__ . '/admin.homepage_events.inc';
 
 /**
  * Implements hook_entity_base_field_info_alter().
@@ -609,4 +612,46 @@ function admin_observatory_view_is_enabled(ParagraphInterface $paragraph) {
     }
 
     return (bool) $paragraph->get('field_enabled')->value;
+}
+
+/**
+ * Implements hook_views_post_execute().
+ *
+ * Fill homepage upcoming-events block up to 4: upcoming first, then recent past.
+ */
+function admin_views_post_execute(ViewExecutable $view): void {
+    if ($view->id() !== 'upcoming_events' || $view->current_display !== 'upcoming_events_view') {
+        return;
+    }
+
+    $teaser = admin_homepage_events_teaser(ADMIN_HOMEPAGE_EVENTS_LIMIT);
+    $view->result = [];
+    foreach ($teaser['nodes'] as $index => $node) {
+        $row = new ResultRow();
+        $row->nid = $node->id();
+        $row->index = $index;
+        $row->_entity = $node;
+        $view->result[] = $row;
+    }
+    $view->total_rows = count($view->result);
+}
+
+/**
+ * Implements hook_preprocess_block().
+ *
+ * Dynamic Events section eyebrow: Upcoming / Latest / hidden when mixed.
+ */
+function admin_preprocess_block(array &$variables): void {
+    if (($variables['derivative_plugin_id'] ?? '') !== ADMIN_HOMEPAGE_EVENTS_SECTION_UUID) {
+        return;
+    }
+
+    $teaser = admin_homepage_events_teaser(ADMIN_HOMEPAGE_EVENTS_LIMIT);
+    $variables['events_eyebrow'] = $teaser['eyebrow'];
+    // Stored field_name is a static fallback; eyebrow is set in the theme template.
+    unset($variables['content']['field_name']);
+
+    $variables['#cache']['max-age'] = 3600;
+    $variables['#cache']['tags'][] = 'node_list:event';
+    $variables['#cache']['contexts'][] = 'languages:language_interface';
 }

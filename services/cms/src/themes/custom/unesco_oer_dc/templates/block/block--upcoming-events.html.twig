@@ -1,0 +1,38 @@
+{#
+/**
+ * @file
+ * Theme override for homepage Events section head.
+ *
+ * Eyebrow is dynamic (Upcoming / Latest / omitted when mixed) via
+ * admin_preprocess_block() → events_eyebrow.
+ */
+#}
+{%
+  set classes = [
+    'c-section-head',
+    'c-section-head--upcoming-events',
+    content.field_media[0] ? 'c-section-head--with-media'
+  ]
+%}
+<div{{ attributes.addClass(classes) }}>
+    <div class="c-section-head__row o-row">
+        <div class="c-section-head__col o-col">
+            {{ title_prefix }}
+            {% if label %}
+                <h2{{ title_attributes }}>{{ label }}</h2>
+            {% endif %}
+            {{ title_suffix }}
+            {% if events_eyebrow %}
+                <p class="c-section-head__name">{{ events_eyebrow }}</p>
+            {% endif %}
+            {{ content.field_title }}
+            {{ content.body }}
+            {{ content.field_link }}
+        </div>
+        {% if content.field_media[0] %}
+            <div class="c-section-head__col o-col">
+                {{ content.field_media }}
+            </div>
+        {% endif %}
+    </div>
+</div>

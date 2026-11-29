@@ -83,3 +83,10 @@ function admin_post_update_enable_observatory_views(&$sandbox = NULL) {
 function admin_post_update_update_join_banner_link(&$sandbox = NULL) {
   return admin_run_update_script('join_banner/update_join_link.php');
 }
+
+/**
+ * Rename homepage Events section eyebrow from Latest to Upcoming.
+ */
+function admin_post_update_rename_upcoming_events_section(&$sandbox = NULL) {
+  return admin_run_update_script('homepage/rename_upcoming_events_section.php');
+}
