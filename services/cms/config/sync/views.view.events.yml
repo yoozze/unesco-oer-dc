@@ -516,14 +516,6 @@ display:
                   max: ''
                   value: now
                   type: offset
-              3:
-                title: Past
-                operator: '<'
-                value:
-                  min: ''
-                  max: ''
-                  value: now
-                  type: offset
         combine:
           id: combine
           table: views

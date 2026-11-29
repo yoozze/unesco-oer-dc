@@ -630,14 +630,14 @@ function admin_observatory_view_is_enabled(ParagraphInterface $paragraph) {
 /**
  * Implements hook_views_query_alter().
  *
- * Sort Upcoming soonest-first; Past / All stay most-recent-first.
+ * Sort Upcoming soonest-first; All stays most-recent-first.
  */
 function admin_views_query_alter(ViewExecutable $view, QueryPluginBase $query): void {
     if ($view->id() !== 'events' || !isset($query->orderby) || !is_array($query->orderby)) {
         return;
     }
 
-    // Group 2 = Upcoming (soonest first); All/Past stay most-recent first.
+    // Group 2 = Upcoming (soonest first); All stays most-recent first.
     $timing = $view->getExposedInput()['timing'] ?? '1';
     if ($timing !== '2') {
         return;
