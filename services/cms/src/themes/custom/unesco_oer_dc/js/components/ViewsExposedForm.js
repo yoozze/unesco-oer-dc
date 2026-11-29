@@ -322,6 +322,13 @@ class ViewsExposedForm extends Form {
             'view_dom_id',
         ]);
 
+        // BEF link filters use a hidden input; empty string fails Form API
+        // validation ("submitted value is not allowed"). Reset to All instead.
+        const befLinkDefaults = this.getBefLinkDefaultValues(form);
+        for (const name of befLinkDefaults.keys()) {
+            preserveHidden.add(name);
+        }
+
         form.querySelectorAll('input, select, textarea').forEach(element => {
             const { name, type, tagName } = element;
 
@@ -356,6 +363,65 @@ class ViewsExposedForm extends Form {
             }
 
             element.value = '';
+        });
+
+        this.resetBefLinkFilters(form, befLinkDefaults);
+    }
+
+    /**
+     * Map BEF links filter names to their All / first-option default values.
+     *
+     * @param {HTMLFormElement} form - Exposed form element.
+     * @returns {Map<string, string>}
+     */
+    static getBefLinkDefaultValues(form) {
+        const defaults = new Map();
+
+        form.querySelectorAll('.bef-links[data-name]').forEach(wrapper => {
+            const name = wrapper.getAttribute('data-name');
+            if (!name) {
+                return;
+            }
+
+            const defaultLink =
+                wrapper.querySelector('.bef-link[data-bef-value="All"]') ||
+                wrapper.querySelector('.bef-link');
+            defaults.set(name, defaultLink?.getAttribute('data-bef-value') ?? '');
+        });
+
+        return defaults;
+    }
+
+    /**
+     * Restore BEF pill filters to All and sync selected state.
+     *
+     * @param {HTMLFormElement} form - Exposed form element.
+     * @param {Map<string, string>} [defaults] - Optional precomputed defaults.
+     */
+    static resetBefLinkFilters(form, defaults = null) {
+        const values = defaults ?? this.getBefLinkDefaultValues(form);
+
+        values.forEach((defaultValue, name) => {
+            const hidden = form.querySelector(`input[type="hidden"][name="${name}"]`);
+            if (hidden) {
+                hidden.value = defaultValue;
+            }
+
+            form.querySelectorAll(`input[type="radio"][name="${name}"]`).forEach(radio => {
+                radio.checked = radio.value === defaultValue;
+            });
+
+            const wrapper = form.querySelector(`.bef-links[data-name="${name}"]`);
+            if (!wrapper) {
+                return;
+            }
+
+            wrapper.querySelectorAll('.bef-link').forEach(link => {
+                link.classList.toggle(
+                    'bef-link--selected',
+                    link.getAttribute('data-bef-value') === defaultValue,
+                );
+            });
         });
     }
 }
