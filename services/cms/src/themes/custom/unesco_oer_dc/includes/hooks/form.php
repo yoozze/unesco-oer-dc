@@ -158,6 +158,29 @@ function unesco_oer_dc_content_listing_exposed_form_after_build(array $form, \Dr
         $form['search']['#control_size'] = NULL;
     }
 
+    // Events timing pills: BEF needs data-name; drop radios fieldset wrapper
+    // so id/attributes are not duplicated on fieldset + bef-links div.
+    if (isset($form['timing'])) {
+        $form['timing']['#title_display'] = 'invisible';
+        $form['timing']['#pre_render'][] = static function (array $element): array {
+            $element['#theme_wrappers'] = array_values(array_filter(
+                $element['#theme_wrappers'] ?? [],
+                static fn($wrapper) => !in_array($wrapper, ['fieldset', 'radios'], TRUE)
+            ));
+
+            // Composite prerender rewrites id to "…--wrapper" for the fieldset.
+            // BEF also renders a hidden input as id="edit-{name}" — use a
+            // distinct id on the links wrapper to avoid duplicates.
+            $element['#attributes']['id'] = ($element['#id'] ?? 'edit-timing') . '-links';
+
+            $name = $element['#name'] ?? 'timing';
+            $element['#attributes']['data-name'] = $name;
+            $element['#attributes']['class'][] = 'c-events-timing';
+
+            return $element;
+        };
+    }
+
     return $form;
 }
 

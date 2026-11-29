@@ -1,5 +1,6 @@
 <?php
 
+use Drupal\Core\Cache\Cache;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Url;
 use Drupal\image\Entity\ImageStyle;
@@ -44,12 +45,25 @@ function unesco_oer_dc_preprocess_node(&$variables) {
         }
     }
 
-    if ($node_type === 'event' && $node->hasField('field_video') && !$node->get('field_video')->isEmpty()) {
-        $media = $node->get('field_video')->entity;
-        if ($media) {
-            $variables['video_media'] = \Drupal::entityTypeManager()
-                ->getViewBuilder('media')
-                ->view($media, 'default');
+    if ($node_type === 'event') {
+        if ($node->hasField('field_video') && !$node->get('field_video')->isEmpty()) {
+            $media = $node->get('field_video')->entity;
+            if ($media) {
+                $variables['video_media'] = \Drupal::entityTypeManager()
+                    ->getViewBuilder('media')
+                    ->view($media, 'default');
+            }
+        }
+
+        if (function_exists('admin_event_is_upcoming') && admin_event_is_upcoming($node)) {
+            $variables['is_upcoming'] = TRUE;
+            $variables['upcoming_label'] = admin_event_upcoming_label();
+            $existing_max_age = $variables['#cache']['max-age'] ?? Cache::PERMANENT;
+            $variables['#cache']['max-age'] = $existing_max_age === Cache::PERMANENT
+                ? 3600
+                : min($existing_max_age, 3600);
+        } else {
+            $variables['is_upcoming'] = FALSE;
         }
     }
 

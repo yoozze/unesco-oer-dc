@@ -15,6 +15,7 @@ use Drupal\Core\Render\Element;
 use Drupal\Core\Session\AccountInterface;
 use Drupal\Core\Url;
 use Drupal\paragraphs\ParagraphInterface;
+use Drupal\views\Plugin\views\query\QueryPluginBase;
 use Drupal\views\ResultRow;
 use Drupal\views\ViewExecutable;
 
@@ -141,9 +142,21 @@ function admin_content_source_filter_bundles(): array {
 /**
  * Implements hook_views_pre_view().
  *
- * Ignore Source / publisher when Content type is not News or Resource.
+ * - Content: ignore Source / publisher when type is not News or Resource.
+ * - Events: default timing filter to All when unset.
  */
 function admin_views_pre_view(ViewExecutable $view, string $display_id, array &$args): void {
+    if ($view->id() === 'events') {
+        $exposed = $view->getExposedInput();
+        if (!array_key_exists('timing', $exposed)) {
+            // Group 1 = All (see views.view.events timing filter).
+            $exposed['timing'] = '1';
+            $view->setExposedInput($exposed);
+        }
+
+        return;
+    }
+
     if ($view->id() !== 'content') {
         return;
     }
@@ -612,6 +625,30 @@ function admin_observatory_view_is_enabled(ParagraphInterface $paragraph) {
     }
 
     return (bool) $paragraph->get('field_enabled')->value;
+}
+
+/**
+ * Implements hook_views_query_alter().
+ *
+ * Sort Upcoming soonest-first; Past / All stay most-recent-first.
+ */
+function admin_views_query_alter(ViewExecutable $view, QueryPluginBase $query): void {
+    if ($view->id() !== 'events' || !isset($query->orderby) || !is_array($query->orderby)) {
+        return;
+    }
+
+    // Group 2 = Upcoming (soonest first); All/Past stay most-recent first.
+    $timing = $view->getExposedInput()['timing'] ?? '1';
+    if ($timing !== '2') {
+        return;
+    }
+
+    foreach ($query->orderby as &$order) {
+        if (str_contains((string) ($order['field'] ?? ''), 'field_start_date')) {
+            $order['direction'] = 'ASC';
+        }
+    }
+    unset($order);
 }
 
 /**

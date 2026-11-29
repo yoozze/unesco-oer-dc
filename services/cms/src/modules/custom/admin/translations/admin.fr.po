@@ -1,0 +1,11 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: admin 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: fr\n"
+
+msgid "Upcoming"
+msgstr "À venir"
+
+msgid "Latest"
+msgstr "Derniers"

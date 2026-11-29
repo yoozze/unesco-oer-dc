@@ -202,6 +202,17 @@ $toolbar-padding: size(2);
     border-radius: size('radius' 4);
 }
 
+.c-content-item__badge--upcoming {
+    flex-shrink: 0;
+    align-self: center;
+    margin: 0 0 0 size(1);
+    white-space: nowrap;
+}
+
+.c-content-item__meta-item--with-status {
+    align-items: center;
+}
+
 // ## Content Item Body
 // --------------------
 

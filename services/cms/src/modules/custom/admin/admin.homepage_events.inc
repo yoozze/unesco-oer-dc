@@ -19,6 +19,34 @@ const ADMIN_HOMEPAGE_EVENTS_SECTION_UUID = '0fa60256-5732-40bc-b932-64541cc70be2
 const ADMIN_HOMEPAGE_EVENTS_LIMIT = 4;
 
 /**
+ * Current UTC datetime string in field storage format.
+ */
+function admin_events_now_storage(): string {
+    return gmdate(
+        DateTimeItemInterface::DATETIME_STORAGE_FORMAT,
+        \Drupal::time()->getRequestTime()
+    );
+}
+
+/**
+ * Whether an event has not started yet (start date >= now).
+ */
+function admin_event_is_upcoming(NodeInterface $node): bool {
+    if (!$node->hasField('field_start_date') || $node->get('field_start_date')->isEmpty()) {
+        return FALSE;
+    }
+
+    return $node->get('field_start_date')->value >= admin_events_now_storage();
+}
+
+/**
+ * Translated "Upcoming" label for chips / eyebrows.
+ */
+function admin_event_upcoming_label(): string {
+    return (string) t('Upcoming');
+}
+
+/**
  * Load homepage event teasers: upcoming first, pad with recent past.
  *
  * @param int $limit
@@ -41,10 +69,7 @@ function admin_homepage_events_teaser(int $limit = ADMIN_HOMEPAGE_EVENTS_LIMIT):
     }
 
     $storage = \Drupal::entityTypeManager()->getStorage('node');
-    $now = gmdate(
-        DateTimeItemInterface::DATETIME_STORAGE_FORMAT,
-        \Drupal::time()->getRequestTime()
-    );
+    $now = admin_events_now_storage();
 
     $upcoming_ids = $storage->getQuery()
         ->accessCheck(TRUE)
@@ -83,9 +108,9 @@ function admin_homepage_events_teaser(int $limit = ADMIN_HOMEPAGE_EVENTS_LIMIT):
     $past_count = count($past_ids);
 
     if ($upcoming_count > 0 && $past_count === 0) {
-        $eyebrow = $langcode === 'fr' ? 'À venir' : (string) t('Upcoming');
+        $eyebrow = admin_event_upcoming_label();
     } elseif ($upcoming_count === 0 && $past_count > 0) {
-        $eyebrow = $langcode === 'fr' ? 'Derniers' : (string) t('Latest');
+        $eyebrow = (string) t('Latest');
     } else {
         // Mixed upcoming + past, or no events at all.
         $eyebrow = NULL;

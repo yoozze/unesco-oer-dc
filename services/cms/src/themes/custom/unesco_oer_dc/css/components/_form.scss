@@ -63,6 +63,43 @@ $page-width: size('page-width');
     }
 }
 
+.c-form--views-exposed-form-events-events-view {
+    // Minimal timing toolbar (class survives AJAX rebuilds; no fieldset chrome).
+    .c-events-timing {
+        width: 100%;
+        padding: 0;
+        margin: 0 0 size(2);
+        border: 0;
+        background: transparent;
+
+        ul {
+            display: flex;
+            flex-wrap: wrap;
+            gap: size(1);
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .bef-link {
+            @include font('label-large');
+
+            display: inline-flex;
+            align-items: center;
+            padding: size(0.75) size(1.5);
+            color: color('font');
+            text-decoration: none;
+            background-color: rgba(color('blue'), size('opacity' 1));
+            border-radius: size('radius' 4);
+
+            &.bef-link--selected {
+                color: color('light');
+                background-color: color('blue');
+            }
+        }
+    }
+}
+
 .c-form--views-exposed-form {
     @include elevation(1);
 

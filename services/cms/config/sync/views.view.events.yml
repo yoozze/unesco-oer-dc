@@ -6,6 +6,7 @@ dependencies:
     - core.entity_view_mode.node.teaser
     - field.storage.node.field_description
     - field.storage.node.field_location
+    - field.storage.node.field_start_date
     - node.type.event
     - system.menu.main
     - taxonomy.vocabulary.areas_of_action
@@ -258,6 +259,28 @@ display:
               secondary_open: false
               reset_button_always_show: false
             filter:
+              field_start_date_value_2:
+                plugin_id: bef_links
+                advanced:
+                  sort_options: false
+                  sort_options_method: alphabetical_asc
+                  sort_options_natural: true
+                  placeholder_text: ''
+                  rewrite:
+                    filter_rewrite_values: ''
+                    filter_rewrite_values_key: false
+                  collapsible: false
+                  collapsible_disable_automatic_open: false
+                  open_by_default: false
+                  is_secondary: false
+                  hide_label: true
+                  field_classes: ''
+                select_all_none: false
+                soft_limit: 0
+                soft_limit_label_less: ''
+                soft_limit_label_more: ''
+                scrollable: false
+                scrollable_height: 300
               combine:
                 plugin_id: default
                 advanced:
@@ -379,8 +402,12 @@ display:
         options:
           perm: 'access content'
       cache:
-        type: tag
-        options: {  }
+        type: time
+        options:
+          results_lifespan: 3600
+          results_lifespan_custom: 0
+          output_lifespan: 3600
+          output_lifespan_custom: 0
       empty: {  }
       sorts:
         field_start_date_value:
@@ -424,6 +451,79 @@ display:
           expose:
             operator_limit_selection: false
             operator_list: {  }
+        field_start_date_value_2:
+          id: field_start_date_value_2
+          table: node__field_start_date
+          field: field_start_date_value
+          relationship: none
+          group_type: group
+          admin_label: ''
+          plugin_id: datetime
+          operator: '>='
+          value:
+            min: ''
+            max: ''
+            value: now
+            type: offset
+          group: 1
+          exposed: true
+          expose:
+            operator_id: timing_op
+            label: Timing
+            description: ''
+            use_operator: false
+            operator: timing_op
+            operator_limit_selection: false
+            operator_list: {  }
+            identifier: timing
+            required: false
+            remember: false
+            multiple: false
+            remember_roles:
+              authenticated: authenticated
+              anonymous: '0'
+              contributor: '0'
+              moderator: '0'
+              administrator: '0'
+            min_placeholder: ''
+            max_placeholder: ''
+            placeholder: ''
+          is_grouped: true
+          group_info:
+            label: Timing
+            description: ''
+            identifier: timing
+            optional: false
+            widget: radios
+            multiple: false
+            remember: false
+            default_group: '1'
+            default_group_multiple: {  }
+            group_items:
+              1:
+                title: All
+                operator: 'not empty'
+                value:
+                  min: ''
+                  max: ''
+                  value: ''
+                  type: date
+              2:
+                title: Upcoming
+                operator: '>='
+                value:
+                  min: ''
+                  max: ''
+                  value: now
+                  type: offset
+              3:
+                title: Past
+                operator: '<'
+                value:
+                  min: ''
+                  max: ''
+                  value: now
+                  type: offset
         combine:
           id: combine
           table: views
@@ -848,7 +948,7 @@ display:
       footer: {  }
       display_extenders: {  }
     cache_metadata:
-      max-age: -1
+      max-age: 3600
       contexts:
         - 'languages:language_content'
         - 'languages:language_interface'
@@ -859,6 +959,7 @@ display:
       tags:
         - 'config:field.storage.node.field_description'
         - 'config:field.storage.node.field_location'
+        - 'config:field.storage.node.field_start_date'
   events_view:
     id: events_view
     display_title: Page
@@ -877,7 +978,7 @@ display:
         menu_name: main
         parent: ''
     cache_metadata:
-      max-age: -1
+      max-age: 3600
       contexts:
         - 'languages:language_content'
         - 'languages:language_interface'
@@ -888,3 +989,4 @@ display:
       tags:
         - 'config:field.storage.node.field_description'
         - 'config:field.storage.node.field_location'
+        - 'config:field.storage.node.field_start_date'

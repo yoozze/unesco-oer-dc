@@ -71,7 +71,8 @@
     'c-content-item',
     'c-content-item--card',
     'c-content-item--event',
-    'c-content-item--with-media'
+    'c-content-item--with-media',
+    is_upcoming ? 'c-content-item--upcoming'
 ])}}>
     <div class="c-content-item__head">
         <div class="c-content-item__media">
@@ -115,10 +116,13 @@
 
     <div class="c-content-item__body">
         <dl class="c-content-item__meta">
-            <div class="c-content-item__meta-item">
+            <div class="c-content-item__meta-item c-content-item__meta-item--with-status">
                 {{ content.field_start_date }}
                 {% if content.field_end_date[0] %}
                     {{ content.field_end_date }}
+                {% endif %}
+                {% if is_upcoming %}
+                    <span class="c-content-item__badge c-content-item__badge--upcoming">{{ upcoming_label }}</span>
                 {% endif %}
             </div>
             <div class="c-content-item__meta-item">
@@ -140,4 +144,4 @@
         {% endif %} #}
     </div>
     {# {{ dump() }} #}
-</content-item>
+</article>

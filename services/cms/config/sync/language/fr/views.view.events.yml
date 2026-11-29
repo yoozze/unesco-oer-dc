@@ -6,3 +6,14 @@ display:
   default:
     display_options:
       title: Événements
+      filters:
+        field_start_date_value_2:
+          group_info:
+            label: Période
+            group_items:
+              1:
+                title: Tous
+              2:
+                title: 'À venir'
+              3:
+                title: Passés

@@ -21,6 +21,10 @@
     {{ element.form_build_id }}
     {{ element.form_token }}
 
+    {% if element.timing %}
+        {{ element.timing }}
+    {% endif %}
+
     <div class="c-form__group">
         {{ element.search }}
         {{ element.secondary}}
