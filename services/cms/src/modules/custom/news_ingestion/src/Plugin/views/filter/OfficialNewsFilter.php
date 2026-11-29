@@ -11,11 +11,21 @@ use Drupal\views\Views;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
- * Exposed checkbox: show only official OER DC news (field_news_source = oerdc).
+ * Exposed All / Official filter (field_news_source = oerdc when Official).
  *
  * @ViewsFilter("news_official_only")
  */
 final class OfficialNewsFilter extends FilterPluginBase {
+
+    /**
+     * Exposed value meaning "show everything".
+     */
+    private const VALUE_ALL = 'All';
+
+    /**
+     * Exposed value meaning "official OER DC only".
+     */
+    private const VALUE_OFFICIAL = '1';
 
     public function __construct(
         array $configuration,
@@ -36,11 +46,13 @@ final class OfficialNewsFilter extends FilterPluginBase {
     }
 
     public function adminSummary(): string {
-        return (string) $this->t('Official OER DC news only');
+        return $this->isOfficialSelected()
+            ? (string) $this->t('Official')
+            : (string) $this->t('All');
     }
 
     public function query(): void {
-        if (empty($this->value)) {
+        if (!$this->isOfficialSelected()) {
             return;
         }
 
@@ -69,34 +81,66 @@ final class OfficialNewsFilter extends FilterPluginBase {
 
     protected function valueForm(&$form, FormStateInterface $form_state): void {
         $form['value'] = [
-            '#type' => 'checkbox',
-            '#title' => $this->t('Official news only'),
-            '#default_value' => !empty($this->value),
+            '#type' => 'radios',
+            '#title' => $this->t('News source'),
+            '#options' => $this->getFilterOptions(),
+            '#default_value' => $this->normalizeValue($this->value),
         ];
     }
 
     public function buildExposedForm(&$form, FormStateInterface $form_state): void {
         $identifier = $this->options['expose']['identifier'] ?? 'official_only';
         $form[$identifier] = [
-            '#type' => 'checkbox',
+            '#type' => 'radios',
             '#title' => $this->options['expose']['label'] !== ''
                 ? $this->t($this->options['expose']['label'])
-                : $this->t('Official news only'),
-            '#default_value' => !empty($this->value),
+                : $this->t('News source'),
+            '#options' => $this->getFilterOptions(),
+            '#default_value' => $this->normalizeValue($this->value),
         ];
     }
 
     public function acceptExposedInput($input): bool {
-        if (!parent::acceptExposedInput($input)) {
-            return FALSE;
+        if (empty($this->options['exposed'])) {
+            return TRUE;
         }
 
-        if (!isset($input[$this->options['expose']['identifier']])) {
-            $this->value = FALSE;
-        } else {
-            $this->value = (bool) $input[$this->options['expose']['identifier']];
-        }
+        $identifier = $this->options['expose']['identifier'] ?? 'official_only';
+        $this->value = $this->normalizeValue($input[$identifier] ?? self::VALUE_ALL);
 
-        return TRUE;
+        // FALSE = do not apply this filter (same as Views "All" select option).
+        return $this->isOfficialSelected();
     }
+
+    /**
+     * Options for the exposed All / Official control.
+     *
+     * @return array<string, \Drupal\Core\StringTranslation\TranslatableMarkup|string>
+     */
+    private function getFilterOptions(): array {
+        return [
+            self::VALUE_ALL => $this->t('All'),
+            self::VALUE_OFFICIAL => $this->t('Official'),
+        ];
+    }
+
+    private function isOfficialSelected(): bool {
+        return $this->normalizeValue($this->value) === self::VALUE_OFFICIAL;
+    }
+
+    /**
+     * Normalize legacy checkbox (truthy) and radios values to All | 1.
+     */
+    private function normalizeValue(mixed $value): string {
+        if (is_array($value)) {
+            $value = reset($value);
+        }
+
+        if ($value === self::VALUE_OFFICIAL || $value === 1 || $value === TRUE || $value === 'true') {
+            return self::VALUE_OFFICIAL;
+        }
+
+        return self::VALUE_ALL;
+    }
+
 }

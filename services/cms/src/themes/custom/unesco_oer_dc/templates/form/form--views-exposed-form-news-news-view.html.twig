@@ -14,12 +14,13 @@
     {{ element.form_build_id }}
     {{ element.form_token }}
 
+    {% if element.official_only %}
+        {{ element.official_only }}
+    {% endif %}
+
     <div class="c-form__group">
         <div class="c-form__group-primary">
             {{ element.search }}
-            {% if element.official_only %}
-                {{ element.official_only }}
-            {% endif %}
             <div class="c-form__group-primary-filters">
                 {% if element.field_area_of_action_target_id %}
                     {{ element.field_area_of_action_target_id }}

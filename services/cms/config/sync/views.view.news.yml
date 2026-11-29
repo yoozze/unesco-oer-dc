@@ -211,17 +211,35 @@ display:
                   hide_label: false
                   field_classes: ''
               official_only:
-                plugin_id: default
+                plugin_id: bef_links
                 advanced:
+                  sort_options: false
                   sort_options_method: alphabetical_asc
                   sort_options_natural: true
                   placeholder_text: ''
+                  rewrite:
+                    filter_rewrite_values: ''
+                    filter_rewrite_values_key: false
                   collapsible: false
                   collapsible_disable_automatic_open: false
                   open_by_default: false
                   is_secondary: false
-                  hide_label: false
+                  hide_label: true
                   field_classes: ''
+                select_all_none: false
+                soft_limit: 0
+                soft_limit_label: 'Show more'
+                hierarchy: false
+                slider_options:
+                  min: null
+                  max: null
+                  step: false
+                  animate: false
+                  animate_easing: false
+                  orientation: horizontal
+                  max_number: null
+                  min_number: null
+                  auto_hide: false
               field_source_value:
                 plugin_id: default
                 advanced:
@@ -445,12 +463,12 @@ display:
           admin_label: ''
           plugin_id: news_official_only
           operator: '='
-          value: ''
+          value: All
           group: 1
           exposed: true
           expose:
             operator_id: ''
-            label: 'Official news only'
+            label: Source
             description: ''
             use_operator: false
             operator: ''
@@ -472,7 +490,7 @@ display:
             description: ''
             identifier: ''
             optional: true
-            widget: select
+            widget: radios
             multiple: false
             remember: false
             default_group: All

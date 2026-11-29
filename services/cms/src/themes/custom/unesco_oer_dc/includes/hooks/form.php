@@ -158,11 +158,15 @@ function unesco_oer_dc_content_listing_exposed_form_after_build(array $form, \Dr
         $form['search']['#control_size'] = NULL;
     }
 
-    // Events timing pills: BEF needs data-name; drop radios fieldset wrapper
-    // so id/attributes are not duplicated on fieldset + bef-links div.
-    if (isset($form['timing'])) {
-        $form['timing']['#title_display'] = 'invisible';
-        $form['timing']['#pre_render'][] = static function (array $element): array {
+    // BEF pill links: need data-name; drop radios fieldset wrapper so
+    // id/attributes are not duplicated on fieldset + bef-links div.
+    foreach (['timing' => 'edit-timing', 'official_only' => 'edit-official-only'] as $key => $fallback_id) {
+        if (!isset($form[$key])) {
+            continue;
+        }
+
+        $form[$key]['#title_display'] = 'invisible';
+        $form[$key]['#pre_render'][] = static function (array $element) use ($key, $fallback_id): array {
             $element['#theme_wrappers'] = array_values(array_filter(
                 $element['#theme_wrappers'] ?? [],
                 static fn($wrapper) => !in_array($wrapper, ['fieldset', 'radios'], TRUE)
@@ -171,11 +175,11 @@ function unesco_oer_dc_content_listing_exposed_form_after_build(array $form, \Dr
             // Composite prerender rewrites id to "…--wrapper" for the fieldset.
             // BEF also renders a hidden input as id="edit-{name}" — use a
             // distinct id on the links wrapper to avoid duplicates.
-            $element['#attributes']['id'] = ($element['#id'] ?? 'edit-timing') . '-links';
+            $element['#attributes']['id'] = ($element['#id'] ?? $fallback_id) . '-links';
 
-            $name = $element['#name'] ?? 'timing';
+            $name = $element['#name'] ?? $key;
             $element['#attributes']['data-name'] = $name;
-            $element['#attributes']['class'][] = 'c-events-timing';
+            $element['#attributes']['class'][] = 'c-filter-pills';
 
             return $element;
         };

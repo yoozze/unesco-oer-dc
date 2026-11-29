@@ -47,7 +47,7 @@ display:
             placeholder: 'Rechercher des actualités'
         official_only:
           expose:
-            label: 'Actualités officielles uniquement'
+            label: Source
         field_source_value:
           expose:
             label: 'Source / éditeur'

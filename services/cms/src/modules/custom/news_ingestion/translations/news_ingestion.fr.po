@@ -9,3 +9,15 @@ msgstr "Actualités officielles de la Coalition dynamique REL uniquement"
 
 msgid "Official news only"
 msgstr "Actualités officielles uniquement"
+
+msgid "All"
+msgstr "Tous"
+
+msgid "Official"
+msgstr "Officielles"
+
+msgid "News source"
+msgstr "Source"
+
+msgid "Source"
+msgstr "Source"

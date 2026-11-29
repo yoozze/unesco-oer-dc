@@ -63,9 +63,15 @@ $page-width: size('page-width');
     }
 }
 
-.c-form--views-exposed-form-events-events-view {
-    // Minimal timing toolbar (class survives AJAX rebuilds; no fieldset chrome).
-    .c-events-timing {
+.c-form--views-exposed-form {
+    @include elevation(1);
+
+    padding: size(4) size(3);
+    background-color: color('background');
+    border-radius: size('radius' 4);
+
+    // Minimal All / Official / Upcoming pill toolbar (survives AJAX rebuilds).
+    .c-filter-pills {
         width: 100%;
         padding: 0;
         margin: 0 0 size(2);
@@ -98,14 +104,6 @@ $page-width: size('page-width');
             }
         }
     }
-}
-
-.c-form--views-exposed-form {
-    @include elevation(1);
-
-    padding: size(4) size(3);
-    background-color: color('background');
-    border-radius: size('radius' 4);
 
     .c-form__group {
         & > div {
@@ -222,26 +220,35 @@ $page-width: size('page-width');
         }
     }
 
+    // Match default .c-form__field margin (Material outlined field rhythm).
+    $news-field-gap: size(3);
+
+    .c-form__group {
+        margin-bottom: $news-field-gap;
+
+        // Spacing to actions comes from the group; avoid stacking with .c-details.
+        & > .c-details {
+            margin-bottom: 0;
+        }
+    }
+
     .c-form__group-primary {
         display: flex;
         flex-direction: column;
+        gap: $news-field-gap;
         margin-right: size(1);
         margin-left: size(1);
 
-        & > .c-form__field:first-child {
-            margin-bottom: size(1.5);
-        }
-
-        & > .c-form__field--name-official-only {
-            margin-bottom: size(2);
+        & > .c-form__field {
+            margin-bottom: 0;
         }
     }
 
     .c-form__group-primary-filters {
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: size(2) size(2);
-        margin-bottom: size(3);
+        gap: $news-field-gap;
+        margin-bottom: 0;
 
         & > .c-form__field {
             margin-right: 0;
@@ -261,6 +268,16 @@ $page-width: size('page-width');
     .c-form__group:has(> details[open]) .c-form__group-primary-filters {
         @include above('bp-xl') {
             grid-template-columns: minmax(0, 1fr);
+        }
+    }
+
+    .c-details__body {
+        display: flex;
+        flex-direction: column;
+        gap: $news-field-gap;
+
+        & > .c-form__field {
+            margin-bottom: 0;
         }
     }
 }
