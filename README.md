@@ -30,6 +30,27 @@ You can build images separately by providing service name, e.g. to build `cms` o
 $ bash run.sh --build cms
 ```
 
+PHP/Drupal packages are installed from `services/cms/composer.json` + `services/cms/composer.lock` at image build time (`composer install`). Changing the lockfile invalidates that Docker layer and installs the new versions on the next build.
+
+### Update Composer packages
+
+Refresh locked versions within existing constraints (or pass package names):
+
+```
+$ bash run.sh --composer-update
+$ bash run.sh --composer-update drupal/pathauto drupal/admin_toolbar
+```
+
+Then commit the updated lockfile and rebuild:
+
+```
+$ bash run.sh --build cms
+$ bash run.sh --start cms
+$ bash run.sh --setup
+```
+
+When bumping the Drupal base image tag in the Dockerfiles, also update core packages in the lockfile, e.g. `bash run.sh --composer-update drupal/core-recommended`.
+
 ### Start containers
 
 ```

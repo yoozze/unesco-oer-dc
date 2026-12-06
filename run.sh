@@ -24,6 +24,7 @@ OPTIONS_ARRAY=(
     "--enter"
     "--sync-core"
     "--sync-git"
+    "--composer-update"
     "--archive-dump"
     "--archive-restore"
     "--setup"
@@ -53,7 +54,7 @@ if [ $VALID_OPTION = "false" ]; then
 fi
 
 if [ $MODE = "--help" ]; then
-    echo "bash run.sh --buld [args]             | Build services"
+    echo "bash run.sh --build [args]            | Build services"
     echo "bash run.sh --start [args]            | Start services"
     echo "bash run.sh --stop [args]             | Stop services"
     echo "bash run.sh --recreate [args]         | Recreate services (stop, build, start and setup)"
@@ -63,6 +64,7 @@ if [ $MODE = "--help" ]; then
     echo "bash run.sh --enter [args]            | Enter into container"
     echo "bash run.sh --sync-core [args]        | Synchronize core drupal files on host (with drupal image)"
     echo "bash run.sh --sync-git [args]         | Synchronize source code on host (with Github image)"
+    echo "bash run.sh --composer-update [pkgs]  | Update Composer lockfile (then commit + rebuild)"
     echo "bash run.sh --archive-dump            | Dump archive to archives directory"
     echo "bash run.sh --archive-restore [args]  | Restore archive from given file"
     echo "bash run.sh --setup [args]            | Setup services"
@@ -238,6 +240,33 @@ if [ $MODE = "--sync-git" ]; then
     git pull origin master
     # docker exec ${PROJECT_NAME}_cms sh -c "bash drupal.sh --fix-permissions"
     sudo chown www-data:www-data services/cms/src/sites/default
+fi
+
+if [ $MODE = "--composer-update" ]; then
+    echo "$PREFIX: Updating Composer dependencies... $ARGS"
+    CMS_COMPOSER_DIR="$SCRIPT_DIR/services/cms"
+    if [ ! -f "$CMS_COMPOSER_DIR/composer.json" ] || [ ! -f "$CMS_COMPOSER_DIR/composer.lock" ]; then
+        echo "$PREFIX: ERROR: missing $CMS_COMPOSER_DIR/composer.json or composer.lock" >&2
+        exit 1
+    fi
+
+    # Ensure an image exists so we can run Composer with the same PHP/extensions as runtime.
+    docker compose -f $COMPOSE_FILE build cms
+
+    # Bind-mount lockfile so updates write straight back to the repo.
+    docker compose -f $COMPOSE_FILE run --rm --no-deps \
+        --entrypoint bash \
+        -v "$CMS_COMPOSER_DIR/composer.json:/opt/drupal/composer.json" \
+        -v "$CMS_COMPOSER_DIR/composer.lock:/opt/drupal/composer.lock" \
+        cms -c "
+            set -e
+            export COMPOSER_ALLOW_SUPERUSER=1
+            composer update $ARGS --with-all-dependencies --no-interaction
+            composer validate --no-check-all --no-check-publish
+        "
+
+    echo "$PREFIX: Updated $CMS_COMPOSER_DIR/composer.lock"
+    echo "$PREFIX: Commit composer.json/composer.lock, then run: bash run.sh --build cms"
 fi
 
 ARCHIVE_PATH="./archive"

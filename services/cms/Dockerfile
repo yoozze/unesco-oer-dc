@@ -19,6 +19,7 @@ ENV PROJECT_BASE_URL=${PROJECT_BASE_URL}
 
 # Copy project files from host
 COPY $ROOT/drupal.sh ./
+COPY $ROOT/composer.json $ROOT/composer.lock ./
 COPY $ROOT/package.json ./
 COPY $ROOT/patches ./patches
 COPY $ROOT/scripts ./scripts
@@ -38,19 +39,10 @@ RUN apt-get update && apt-get install -y \
     cron \
     && rm -rf /var/lib/apt/lists/*
 
-# Install modules
+# Install PHP deps from committed lockfile (reproducible; rebuild when lock changes)
 RUN touch /.dockerenv
-
-RUN bash drupal.sh --config-composer
-
-# Pin Robo 5.1: 5.2+ calls Application::addCommand() (Symfony 7.4+); Drupal 10 pins Console 6.4.
-RUN composer require \
-    oomphinc/composer-installers-extender \
-    npm-asset/select2 \
-    drush/drush:^13.7 \
-    consolidation/robo:5.1.*
-
-RUN bash drupal.sh --get-modules
+ENV COMPOSER_ALLOW_SUPERUSER=1
+RUN composer install --no-interaction --prefer-dist
 
 # Prepare scripts
 RUN chmod +x ./scripts/docker-entrypoint.sh ./scripts/write_cron_env.sh ./scripts/cron_drupal.sh ./scripts/cron_env.sh
