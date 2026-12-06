@@ -51,6 +51,8 @@ $ bash run.sh --setup
 
 When bumping the Drupal base image tag in the Dockerfiles, also update core packages in the lockfile, e.g. `bash run.sh --composer-update drupal/core-recommended`.
 
+Note: `drupal/smtp` still requires PHPMailer 6.x, while current security advisories are fixed only in PHPMailer 7.4+. `composer.json` temporarily ignores advisories for `phpmailer/phpmailer` so updates can resolve. Remove that ignore once SMTP supports PHPMailer 7.
+
 ### Start containers
 
 ```

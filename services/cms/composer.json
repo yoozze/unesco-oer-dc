@@ -79,7 +79,14 @@
             "php-http/discovery": true,
             "oomphinc/composer-installers-extender": true
         },
-        "sort-packages": true
+        "sort-packages": true,
+        "policy": {
+            "advisories": {
+                "ignore": {
+                    "phpmailer/phpmailer": "drupal/smtp ^1.4 requires phpmailer ^6.1.7; security fixes are only in phpmailer >=7.4.0. Remove this ignore when smtp supports PHPMailer 7 (https://www.drupal.org/project/smtp/issues/3630984)."
+                }
+            }
+        }
     },
     "extra": {
         "drupal-scaffold": {
