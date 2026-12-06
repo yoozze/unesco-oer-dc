@@ -14,7 +14,7 @@
         "slick-carousel": "^1.8.1"
     },
     "devDependencies": {
-        "browser-sync": "^2.29.1",
+        "browser-sync": "^2.29.3",
         "browser-sync-webpack-plugin": "^2.3.0",
         "cross-env": "^7.0.3",
         "laravel-mix": "^6.0.49",

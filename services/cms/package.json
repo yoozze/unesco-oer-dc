@@ -9,5 +9,22 @@
         "dev": "npm run dev --workspaces",
         "build": "npm run build --workspaces",
         "watch": "npm run watch --workspaces"
+    },
+    "overrides": {
+        "axios": "0.36.0",
+        "body-parser": "1.20.9",
+        "brace-expansion": "1.1.22",
+        "braces": "3.0.3",
+        "compression": "1.8.2",
+        "cross-spawn": "7.1.2",
+        "engine.io": "6.6.13",
+        "node-forge": "1.4.4",
+        "path-to-regexp": "0.1.13",
+        "semver": "^7.6.3",
+        "source-map-js": "1.2.2",
+        "webpack-dev-middleware": "7.4.6",
+        "webpackbar": "^7.0.0",
+        "websocket-driver": "0.8.3",
+        "ws": "8.23.1"
     }
 }
