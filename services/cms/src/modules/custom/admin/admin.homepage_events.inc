@@ -49,6 +49,8 @@ function admin_event_upcoming_label(): string {
 /**
  * Load homepage event teasers: upcoming first, pad with recent past.
  *
+ * Promoted events are preferred within each bucket (Feature on homepage).
+ *
  * @param int $limit
  *   Maximum number of events to return.
  *
@@ -76,6 +78,7 @@ function admin_homepage_events_teaser(int $limit = ADMIN_HOMEPAGE_EVENTS_LIMIT):
         ->condition('type', 'event')
         ->condition('status', 1)
         ->condition('field_start_date', $now, '>=')
+        ->sort('promote', 'DESC')
         ->sort('field_start_date', 'ASC')
         ->range(0, $limit)
         ->execute();
@@ -89,6 +92,7 @@ function admin_homepage_events_teaser(int $limit = ADMIN_HOMEPAGE_EVENTS_LIMIT):
             ->condition('type', 'event')
             ->condition('status', 1)
             ->condition('field_start_date', $now, '<')
+            ->sort('promote', 'DESC')
             ->sort('field_start_date', 'DESC')
             ->range(0, $needed)
             ->execute();

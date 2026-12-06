@@ -160,6 +160,21 @@ display:
         options: {  }
       empty: {  }
       sorts:
+        promote:
+          id: promote
+          table: node_field_data
+          field: promote
+          relationship: none
+          group_type: group
+          admin_label: ''
+          entity_type: node
+          entity_field: promote
+          plugin_id: boolean
+          order: DESC
+          expose:
+            label: ''
+            field_identifier: promote
+          exposed: false
         created:
           id: created
           table: node_field_data

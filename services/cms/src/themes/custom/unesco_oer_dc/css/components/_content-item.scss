@@ -209,6 +209,25 @@ $toolbar-padding: size(2);
     white-space: nowrap;
 }
 
+.c-content-item__badge--pinned {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    align-self: center;
+    width: size(3);
+    height: size(3);
+    padding: 0;
+    margin: 0 0 0 size(1);
+    color: color('blue');
+    background-color: rgba(color('blue'), size('opacity' 1));
+}
+
+.c-content-item__pinned-icon {
+    width: size(1.75);
+    height: size(1.75);
+}
+
 .c-content-item__meta-item--with-status {
     align-items: center;
 }

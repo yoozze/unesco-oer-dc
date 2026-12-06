@@ -33,3 +33,6 @@ msgstr "Modifier l'événement"
 
 msgid "Edit resource"
 msgstr "Modifier la ressource"
+
+msgid "Pinned"
+msgstr "Épinglé"

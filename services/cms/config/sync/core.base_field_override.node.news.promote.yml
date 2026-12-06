@@ -8,8 +8,8 @@ id: node.news.promote
 field_name: promote
 entity_type: node
 bundle: news
-label: 'Promoted to front page'
-description: ''
+label: 'Feature on homepage'
+description: 'Show this news item in the homepage News section when possible.'
 required: false
 translatable: true
 default_value:

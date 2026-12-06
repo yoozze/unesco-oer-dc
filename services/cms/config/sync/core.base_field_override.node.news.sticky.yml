@@ -1,0 +1,22 @@
+uuid: b1e1dd0a-53e8-461a-a8ae-643e79b9ce8c
+langcode: en
+status: true
+dependencies:
+  config:
+    - node.type.news
+id: node.news.sticky
+field_name: sticky
+entity_type: node
+bundle: news
+label: 'Pin to top of list'
+description: 'Keep this news item at the top of the News listing.'
+required: false
+translatable: true
+default_value:
+  -
+    value: 0
+default_value_callback: ''
+settings:
+  on_label: 'On'
+  off_label: 'Off'
+field_type: boolean

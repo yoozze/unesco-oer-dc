@@ -95,6 +95,16 @@ function unesco_oer_dc_preprocess_node(&$variables) {
         }
     }
 
+    if (
+        in_array($node_type, ['event', 'resource', 'news'], TRUE)
+        && ($variables['view_mode'] ?? '') === 'teaser'
+        && unesco_oer_dc_is_content_listing_teaser()
+        && (bool) $node->isSticky()
+    ) {
+        $variables['show_sticky_indicator'] = TRUE;
+        $variables['sticky_label'] = (string) t('Pinned');
+    }
+
     if (in_array($node_type, ['event', 'resource', 'news'])) {
         $author = $node->getOwner();
         if ($author) {
@@ -171,4 +181,23 @@ function unesco_oer_dc_preprocess_node(&$variables) {
             ];
         }
     }
+}
+
+/**
+ * Whether the current request is a news / events / resources listing page.
+ */
+function unesco_oer_dc_is_content_listing_teaser(): bool {
+    $route_name = \Drupal::routeMatch()->getRouteName() ?? '';
+    if (preg_match('/^view\.(news|events|resources)\./', $route_name)) {
+        return TRUE;
+    }
+
+    // Views AJAX rebuilds listing rows after filter changes.
+    if ($route_name === 'views.ajax') {
+        $request = \Drupal::request();
+        $view_name = $request->request->get('view_name') ?? $request->query->get('view_name');
+        return in_array($view_name, ['news', 'events', 'resources'], TRUE);
+    }
+
+    return FALSE;
 }

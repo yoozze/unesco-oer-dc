@@ -8,8 +8,8 @@ id: node.resource.promote
 field_name: promote
 entity_type: node
 bundle: resource
-label: 'Promoted to front page'
-description: ''
+label: 'Feature on homepage'
+description: 'Show this resource in the homepage Resources section when possible.'
 required: false
 translatable: true
 default_value:

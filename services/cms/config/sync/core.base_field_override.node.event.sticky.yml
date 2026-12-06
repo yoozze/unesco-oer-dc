@@ -1,0 +1,22 @@
+uuid: fd1e6651-69e9-49ad-8b9a-983cef5ad88c
+langcode: en
+status: true
+dependencies:
+  config:
+    - node.type.event
+id: node.event.sticky
+field_name: sticky
+entity_type: node
+bundle: event
+label: 'Pin to top of list'
+description: 'Keep this event at the top of the Events listing.'
+required: false
+translatable: true
+default_value:
+  -
+    value: 0
+default_value_callback: ''
+settings:
+  on_label: 'On'
+  off_label: 'Off'
+field_type: boolean

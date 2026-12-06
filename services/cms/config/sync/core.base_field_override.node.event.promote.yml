@@ -8,8 +8,8 @@ id: node.event.promote
 field_name: promote
 entity_type: node
 bundle: event
-label: 'Promoted to front page'
-description: ''
+label: 'Feature on homepage'
+description: 'Show this event in the homepage Events section when possible.'
 required: false
 translatable: true
 default_value:

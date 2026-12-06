@@ -148,8 +148,14 @@
             <div class="c-content-item__meta-item">
                 {{ content.field_author }}
             </div>
-            <div class="c-content-item__meta-item">
+            <div class="c-content-item__meta-item c-content-item__meta-item--with-status">
                 {{ content.field_publication_date }}
+                {% if show_sticky_indicator %}
+                    <span class="c-content-item__badge c-content-item__badge--pinned" title="{{ sticky_label }}">
+                        {{ svg_icon('keep', 'c-content-item__pinned-icon') }}
+                        <span class="visually-hidden">{{ sticky_label }}</span>
+                    </span>
+                {% endif %}
             </div>
         </dl>
         {{ title_prefix }}
