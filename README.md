@@ -34,10 +34,12 @@ PHP/Drupal packages are installed from `services/cms/composer.json` + `services/
 
 ### Update Composer packages
 
-Refresh locked versions within existing constraints (or pass package names):
+Refresh locked versions within existing constraints (or pass package names).
+After editing constraints in `composer.json` (e.g. `^7.0` → `^8.0`), run update for that package so `composer.lock` catches up — do this *before* rebuilding the image:
 
 ```
 $ bash run.sh --composer-update
+$ bash run.sh --composer-update drupal/better_exposed_filters
 $ bash run.sh --composer-update drupal/pathauto drupal/admin_toolbar
 ```
 

@@ -120,9 +120,10 @@ if [ $MODE = "--build" ]; then
     docker compose -f $COMPOSE_FILE build $ARGS
 
     if [ $ENV = "development" ]; then
+        # $ARGS is for docker compose (e.g. "cms"), not for Mix/npm.
         cd services/cms
         npm install
-        npm run dev $ARGS
+        npm run dev
     fi
 fi
 
@@ -250,17 +251,32 @@ if [ $MODE = "--composer-update" ]; then
         exit 1
     fi
 
-    # Ensure an image exists so we can run Composer with the same PHP/extensions as runtime.
-    docker compose -f $COMPOSE_FILE build cms
+    # Do not rebuild first: composer.json may already require versions not yet in
+    # composer.lock, and `composer install` during image build would fail.
+    # Prefer an existing project image; fall back to the Drupal base image.
+    CMS_IMAGE="$(docker compose -f "$COMPOSE_FILE" images -q cms 2>/dev/null | head -n1 || true)"
+    if [ -z "$CMS_IMAGE" ]; then
+        if [ "$ENV" = "development" ]; then
+            CMS_DOCKERFILE="$SCRIPT_DIR/services/cms/Dockerfile.dev"
+        else
+            CMS_DOCKERFILE="$SCRIPT_DIR/services/cms/Dockerfile"
+        fi
+        CMS_IMAGE="$(awk '/^FROM / { print $2; exit }' "$CMS_DOCKERFILE")"
+        echo "$PREFIX: No local cms image; using base image $CMS_IMAGE"
+        docker pull "$CMS_IMAGE"
+    else
+        echo "$PREFIX: Using existing cms image $CMS_IMAGE"
+    fi
 
     # Bind-mount lockfile so updates write straight back to the repo.
-    docker compose -f $COMPOSE_FILE run --rm --no-deps \
+    docker run --rm \
         --entrypoint bash \
+        -e COMPOSER_ALLOW_SUPERUSER=1 \
         -v "$CMS_COMPOSER_DIR/composer.json:/opt/drupal/composer.json" \
         -v "$CMS_COMPOSER_DIR/composer.lock:/opt/drupal/composer.lock" \
-        cms -c "
+        -w /opt/drupal \
+        "$CMS_IMAGE" -c "
             set -e
-            export COMPOSER_ALLOW_SUPERUSER=1
             composer update $ARGS --with-all-dependencies --no-interaction
             composer validate --no-check-all --no-check-publish
         "
