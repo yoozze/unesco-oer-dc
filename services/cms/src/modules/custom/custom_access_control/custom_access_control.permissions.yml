@@ -1,0 +1,3 @@
+enable comments on events:
+  title: 'Enable comments on events'
+  description: 'Allow setting whether comments are open on event submissions without full comment administration.'

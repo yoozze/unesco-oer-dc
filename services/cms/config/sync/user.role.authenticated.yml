@@ -16,6 +16,7 @@ dependencies:
     - comment
     - contact
     - content_moderation
+    - custom_access_control
     - eu_cookie_compliance
     - file
     - filter
@@ -57,10 +58,12 @@ permissions:
   - 'edit own news content'
   - 'edit own remote_video media'
   - 'edit own resource content'
+  - 'enable comments on events'
   - 'opt-in or out of google analytics tracking'
   - 'post comments'
   - 'restful get public_api'
   - 'search content'
+  - 'skip comment approval'
   - 'use advanced search'
   - 'use editorial transition create_new_draft'
   - 'use text format basic_html'
